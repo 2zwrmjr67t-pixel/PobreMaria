@@ -18,7 +18,7 @@
 @font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fontes/cormorant-italico.woff2) format("woff2")}
 @font-face{font-family:"Source Serif 4";font-weight:400 600;font-display:swap;src:url(fontes/source-serif.woff2) format("woff2")}
 @font-face{font-family:"Source Serif 4";font-style:italic;font-weight:400;font-display:swap;src:url(fontes/source-serif-italico.woff2) format("woff2")}
-/* Início em capítulos, busca no rodapé, receita e modo de cozinhar com uma etapa por tela. */
+/* Início com destaque, filtros e grade de fotos; busca, receita e modo de cozinhar com uma etapa por tela. */
 :root{
   --bg:#FAF6EE; --paper:#FFFDF8; --sand:#E9E1D3; --line:#D9CDB8;
   --ink:#2B2320; --soft:#6B5D4F; --muted:#6F604F; --borda:#9C8B74;
@@ -40,38 +40,61 @@ main{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
 .quadro{overflow:hidden;background:var(--sand);border-radius:18px}
 .s{font-size:14px;color:var(--soft)}
 
-/* Início */
-.marca{padding:calc(14px + env(safe-area-inset-top,0px)) 0 14px;font:600 28px/1 var(--display)}
-.marca i{color:var(--wine);font-weight:500}
-.capa,.lead,.linha{display:block;text-decoration:none}
-.capa:active,.lead:active,.linha:active{opacity:.7}
-.capa .quadro{height:min(60vh,480px);border-radius:22px}
-.capa h1{font:600 34px/1.02 var(--display);text-wrap:balance;margin:18px 0 6px}
-.indice{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:18px calc(var(--pad)*-1) 0;padding:calc(6px + env(safe-area-inset-top,0px)) calc(var(--pad) - 6px) 6px;background:rgba(250,246,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.indice::-webkit-scrollbar{display:none}
-.indice button{flex:none;min-height:44px;padding:0 13px;border-radius:99px;font-size:15px;color:var(--soft)}
-.indice .on{background:#EFE3D9;color:var(--wine);font-weight:600}
-.cap{padding-top:30px;scroll-margin-top:calc(34px + env(safe-area-inset-top,0px))}
-.cap h2{font:600 30px/1.05 var(--display);margin-bottom:12px}
-.lead{padding-bottom:16px}
-.lead .quadro{aspect-ratio:3/2}
-.lead h3{font:600 24px/1.1 var(--display);margin:12px 0 2px}
+.sc{font-family:var(--body);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+
+/* Topo */
+.top{position:sticky;top:0;z-index:20;background:rgba(250,246,238,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:12px var(--pad);display:flex;align-items:center;gap:12px}
+.mark{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.mark i{color:var(--wine);font-weight:500}
+.top-sp{flex:1}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:50%}
+.icon-btn:hover{background:var(--sand)}
+.icon-btn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.5}
+
+/* Destaque */
+.hero{position:relative;margin:20px 0 8px;border-radius:18px;overflow:hidden;background:var(--sand);aspect-ratio:4/5;max-height:72vh;width:100%;display:block;text-align:left}
+@media(min-width:760px){.hero{aspect-ratio:16/8}}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero-txt{position:absolute;inset:auto 0 0 0;padding:22px var(--pad) 22px;background:linear-gradient(to top,rgba(30,20,16,.82),rgba(30,20,16,0));color:#FFFDF8}
+.hero-txt .sc{color:rgba(255,253,248,.8)}
+.hero-txt h2{font-family:var(--display);font-weight:600;font-size:clamp(30px,6vw,52px);line-height:1.02;margin:6px 0 4px}
+.hero-txt p{font-style:italic;opacity:.9}
+
+/* Filtros */
+.filters{display:flex;gap:6px;overflow-x:auto;padding:18px 0 14px;scrollbar-width:none;border-bottom:1px solid var(--line);margin-bottom:22px}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:none;font-size:14px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;color:var(--soft);background:transparent}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* Grade */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:34px 22px}}
+@media(min-width:1080px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{display:block;text-decoration:none;text-align:left;width:100%}
+.ph{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--sand)}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.card:hover .ph img{transform:scale(1.03)}
+.ph-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:14px}
+.ph-empty b{font-family:var(--display);font-size:46px;font-weight:500;color:var(--terra);line-height:1}
+.ph-empty span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.card .sc{display:block;margin:10px 0 2px}
+.card h3{font-family:var(--display);font-size:21px;font-weight:600;line-height:1.12}
+.card .t{font-size:13px;color:var(--muted);margin-top:3px}
+.empty{color:var(--muted);font-style:italic;padding:30px 0}
+
+.hero video{width:100%;height:100%;object-fit:cover;display:block}
+.chip{position:relative}
+.chip::after{content:"";position:absolute;inset:-5px 0}
+.icon-btn{width:44px;height:44px;margin-right:-10px}
+.linha{display:block;text-decoration:none}
 .linha{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
 .linha .quadro{flex:none;width:76px;height:76px;border-radius:14px}
 .linha>span{min-width:0}
 .linha h3{font:600 21px/1.1 var(--display);text-wrap:balance;margin-bottom:3px}
 .letra{width:100%;height:100%;display:grid;place-items:center;color:#FFFDF8;font:italic 500 44px/1 var(--display)}
-@media(min-width:760px){
-  .capa{display:grid;grid-template-columns:3fr 2fr;gap:36px;align-items:center}
-  .capa h1{font-size:52px}
-  .indice{margin-inline:0;padding-inline:0}
-  .cap{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-content:start}
-  .cap h2{grid-column:1/-1}
-  .lead{grid-row:span 5}
-}
-
 /* Aviso de instalação */
-.instalar{display:flex;align-items:center;margin-top:18px;border-block:1px solid var(--line)}
+.instalar{display:flex;align-items:center;margin-top:34px;border-top:1px solid var(--line)}
 .instalar button{min-height:48px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft)}
 .instalar button:first-child{flex:1;text-align:left}
 .instalar button:last-child{width:44px;justify-content:center}
@@ -79,7 +102,7 @@ main{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
 
 /* Busca */
 #tela-busca{display:none;max-width:720px;margin:0 auto;padding-bottom:40px;min-height:100vh}
-body.searching #home,body.searching footer,body.searching #doca{display:none}
+body.searching .top,body.reading .top,body.searching #home,body.searching footer,body.searching #doca{display:none}
 body.searching #tela-busca{display:block}
 .b-topo{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
 .b-topo input{flex:1;min-width:0;height:46px;font:inherit;color:inherit;padding:0 16px;background:var(--paper);border:1px solid var(--borda);border-radius:14px;-webkit-appearance:none;appearance:none}
@@ -89,8 +112,6 @@ body.searching #tela-busca{display:block}
 .vazio h2{font:600 28px/1.1 var(--display);margin:22px 0 6px;overflow-wrap:anywhere}
 .vazio div{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .vazio button{min-height:44px;padding:0 16px;border-radius:99px;background:#EFE8DB;font-size:15px}
-.abre-busca{display:flex;align-items:center;gap:10px;width:100%;max-width:720px;min-height:48px;margin:0 auto;padding:0 16px;background:var(--paper);border:1px solid var(--borda);border-radius:16px;color:var(--soft);box-shadow:0 2px 10px rgba(43,35,32,.08)}
-.abre-busca .ic{width:20px;height:20px}
 
 /* Receita */
 #detail,#cozinha{display:none}
@@ -151,7 +172,7 @@ body.cooking #cozinha{display:flex}
 .bt:active{background:#430B16}
 
 /* Retomar o preparo, a partir do início */
-#retomar:not(:empty){padding-bottom:8px}
+#doca:has(#retomar:empty){display:none}
 .agora{flex:1;display:flex;align-items:center;gap:12px;max-width:720px;min-height:56px;margin:0 auto;padding:6px 16px;background:var(--wine);color:#FFFDF8;border-radius:16px;text-decoration:none}
 .agora span{flex:1;min-width:0}
 .agora b{display:block;font:600 19px/1.1 var(--display)}
@@ -191,12 +212,25 @@ body.cooking #cozinha{display:flex}
 .folha ol{margin:0 0 18px 20px}
 .folha li{padding:6px 0 6px 6px}
 .folha .sim{width:100%;min-height:48px;margin-top:4px;color:var(--wine)}
-footer{max-width:1180px;margin:0 auto;padding:36px var(--pad) calc(150px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}
+footer{max-width:1180px;margin:0 auto;padding:36px var(--pad) calc(110px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
+<header class="top">
+  <div class="top-in">
+    <a class="mark" href="#">Pobre <i>Maria</i></a>
+    <span class="top-sp"></span>
+    <button class="icon-btn" id="b-abre" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+  </div>
+</header>
+
 <main>
-  <section id="home"></section>
+  <section id="home">
+    <div id="hero"></div>
+    <nav class="filters" id="filters" aria-label="Categorias"></nav>
+    <div class="grid" id="grid"></div>
+    <div id="instalar"></div>
+  </section>
   <section id="tela-busca" aria-label="Busca">
     <div class="b-topo"><input id="q" type="search" enterkeyhint="search" placeholder="Receita ou ingrediente" aria-label="Buscar receita ou ingrediente" autocomplete="off" autocorrect="off"><button id="b-fecha">Fechar</button></div>
     <div id="achados" aria-live="polite"></div>
@@ -204,7 +238,7 @@ footer{max-width:1180px;margin:0 auto;padding:36px var(--pad) calc(150px + env(s
   <article id="detail"></article>
 </main>
 
-<div id="doca" class="barra"><div id="retomar"></div><button class="abre-busca" id="b-abre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Receita ou ingrediente</button></div>
+<div id="doca" class="barra"><div id="retomar"></div></div>
 <section id="cozinha" aria-label="Modo de cozinhar"></section>
 <dialog id="como-instalar" class="folha"><h2>Pobre Maria na tela de início</h2><p>Abre em tela cheia, como app, e funciona sem internet.</p><ol><li>No Safari, toque em <b>Compartilhar</b>. Se o botão não aparecer, ele está no menu <b>•••</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol><button class="bt" data-inst="ok">Entendi</button></dialog>
 <dialog id="descartar" class="folha"><h2>Descartar este preparo?</h2><p>As etapas feitas são desmarcadas. Porção e ingredientes ficam como estão.</p><button class="bt" data-d="nao">Continuar cozinhando</button><button class="sim" data-d="sim">Descartar preparo</button></dialog>
@@ -236,16 +270,14 @@ const FOCO={"lasanha-1":[50,46,1.1],"lasanha-2":[60,85,1],"lasanha-processo-1":[
 const COR={parrilla:"#5C1220",massas:"#8F4B28",panificacao:"#4E5C31",confeitaria:"#8F4B28",sobremesa:"#5C1220"};
 const HIST={};
 const DESTAQUE="costela";
-// Recorte próprio da capa: camiseta e costela no mesmo quadro
-const FOCO_CAPA=[50,64,1];
-// Capítulos na ordem do livro: [categoria, título, receita que abre com foto grande]
-const CAPITULOS=[["parrilla","Parrilla",null],["massas","Massas","lasanha"],["panificacao","Panificação","pao-brioche"],["confeitaria","Confeitaria","torta-frutas"],["sobremesa","Sobremesa","crumble"]];
+const CATS=[["todas","Todas"],["panificacao","Panificação"],["confeitaria","Confeitaria"],["sobremesa","Sobremesa"],["parrilla","Parrilla"],["massas","Massas"]];
 const isV=(f)=>f.startsWith("v:");
 const foto=(f)=>isV(f)?"videos/"+f.slice(2)+".jpg":"fotos/"+f+".jpg";
 
 const IC={volta:"M15 5l-7 7 7 7",x:"M6 6l12 12M18 6L6 18",ok:"M5 12.5l4.5 4.5L19 7.5",vai:"M9 5l7 7-7 7",play:"M8 5l11 7-11 7z",sobe:"M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"};
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-// Lista e busca usam fotos/mini (300 px de largura); se a miniatura não existir, cai na foto inteira
+// Lista e busca usam fotos/mini (540 px de largura); se a miniatura não existir, cai na foto inteira
+const vid=(f,alt)=>`<video src="videos/${f.slice(2)}.mp4" poster="videos/${f.slice(2)}.jpg" muted autoplay loop playsinline preload="metadata" aria-label="${alt}"></video>`;
 const recorte=(f,alt,eager,foco,mini)=>{const [x,y,z]=foco||FOCO[f]||[50,50,1];return `<img class="foto" src="${mini?`fotos/mini/${f}.jpg`:foto(f)}"${mini?` onerror="this.onerror=null;this.src='${foto(f)}'"`:""} alt="${alt}" loading="${eager?"eager":"lazy"}" style="object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%">`};
 const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Só na exibição: não quebra a linha dentro de "8–10 min"
@@ -275,22 +307,25 @@ const instalado=()=>navigator.standalone===true||matchMedia("(display-mode: stan
 const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const mostraAviso=()=>{try{return ehIOS()&&!instalado()&&!localStorage.getItem(AVISO)}catch(e){return false}};
 
+let cat="todas", desenhada=null;
 function renderHome(){
-  const el=document.getElementById("home"); if(el.innerHTML) return; // não muda durante o uso: evita piscar ao voltar
-  const d=R.find(r=>r.id===DESTAQUE), usadas=new Set();
-  el.innerHTML=`<header class="marca">Pobre <i>Maria</i></header>
-    <a class="capa" href="#r/${d.id}"><div class="quadro">${recorte(capaDe(d),"",true,FOCO_CAPA)}</div><div><h1>${esc(d.titulo)}</h1><p class="callout">${esc(d.callout)}</p></div></a>
-    ${mostraAviso()?`<div class="instalar"><button data-inst="ver">${ic("sobe")}Pôr na tela de início</button><button data-inst="fora" aria-label="Dispensar aviso">${ic("x")}</button></div>`:""}
-    <nav class="indice" id="indice" aria-label="Capítulos">${CAPITULOS.map(([c,t])=>`<button data-cap="${c}">${t}</button>`).join("")}</nav>
-    ${CAPITULOS.map(([c,t,id])=>{
-      const l=R.filter(r=>r.cat===c), a=l.find(r=>r.id===id);
-      return `<section class="cap" id="cap-${c}"><h2>${t}</h2>${a?`<a class="lead" href="#r/${a.id}">${quadro(a)}<h3>${esc(a.titulo)}</h3><span class="s">${esc(a.tempo)}</span></a>`:""}${l.filter(r=>r!==a).map(r=>linha(r)).join("")}</section>`}).join("")}`;
-  const vista=new IntersectionObserver(es=>es.forEach(x=>{
-    const b=document.querySelector(`[data-cap="${x.target.id.slice(4)}"]`); b.classList.toggle("on",x.isIntersecting);
-    if(x.isIntersecting) b.parentNode.scrollTo({left:b.offsetLeft-90,behavior:"smooth"});
-  }),{rootMargin:"-25% 0px -74% 0px"});
-  el.querySelectorAll(".cap").forEach(c=>vista.observe(c));
+  if(desenhada===cat) return; // evita piscar ao voltar de uma receita
+  desenhada=cat;
+  const d=R.find(r=>r.id===DESTAQUE), v=(FOTOS[d.id]||[]).find(isV);
+  document.getElementById("hero").innerHTML=cat!=="todas"?"":`
+    <a class="hero" href="#r/${d.id}">${v?vid(v,esc(d.titulo)):recorte(capaDe(d),"",true)}
+      <div class="hero-txt"><span class="sc">Receita em destaque · ${esc(d.tag)}</span><h2>${esc(d.titulo)}</h2><p>${esc(d.callout)}</p></div>
+    </a>`;
+  document.getElementById("filters").innerHTML=CATS.map(([k,l])=>`<button class="chip${k===cat?" on":""}" data-cat="${k}" aria-pressed="${k===cat}">${l}</button>`).join("");
+  document.getElementById("grid").innerHTML=R.filter(r=>cat==="todas"||r.cat===cat).map(r=>{const f=capaDe(r);return `
+    <a class="card" href="#r/${r.id}">
+      <div class="ph">${f?recorte(f,"",false,[50,50,1],true):`<div class="ph-empty"><b>${esc(r.titulo[0])}</b><span>foto em breve</span></div>`}</div>
+      <span class="sc">${esc(r.tag)}</span><h3>${esc(r.titulo)}</h3><div class="t">${esc(r.tempo)}</div>
+    </a>`}).join("");
+  document.getElementById("instalar").innerHTML=mostraAviso()?`<div class="instalar"><button data-inst="ver">${ic("sobe")}Pôr na tela de início</button><button data-inst="fora" aria-label="Dispensar aviso">${ic("x")}</button></div>`:"";
 }
+// O iOS pausa o vídeo do destaque quando a tela some
+const tocaDestaque=()=>{const v=document.querySelector(".hero video");if(v)v.play().catch(()=>{})};
 
 // Nome primeiro, depois ingrediente (mostra qual), depois descrição
 function renderBusca(){
@@ -437,7 +472,7 @@ function route(){
   if(a.tela==="c") renderCozinha(a.id);
   else if(a.tela==="r"){renderDetail(a.id);scrollTo(0,antes&&antes.tela==="c"&&antes.id===a.id&&pos[a.id]||0)}
   else if(a.tela==="busca"){renderBusca();scrollTo(0,antes&&antes.id&&pos.busca||0)}
-  else{renderHome();renderRetomar();scrollTo(0,antes?pos.home||0:0)}
+  else{renderHome();renderRetomar();tocaDestaque();scrollTo(0,antes?pos.home||0:0)}
   antes=a;
 }
 const guardaPos=()=>{if(antes&&antes.tela!=="c")pos[antes.id||antes.tela]=scrollY};
@@ -452,7 +487,7 @@ document.addEventListener("click",e=>{
     const j=document.getElementById("como-instalar"),a=inst.dataset.inst;
     if(a==="ver")j.showModal(); else if(a==="ok")j.close(); else{try{localStorage.setItem(AVISO,"1")}catch(x){}inst.parentNode.remove()}
     return}
-  const f=e.target.closest("[data-cap]"); if(f){document.getElementById("cap-"+f.dataset.cap).scrollIntoView();return}
+  const f=e.target.closest("[data-cat]"); if(f){const x=f.parentNode.scrollLeft;cat=f.dataset.cat;renderHome();document.getElementById("filters").scrollLeft=x;return}
   const sg=e.target.closest("[data-sug]"); if(sg){campo.value=sg.dataset.sug;renderBusca();return}
   const {id}=onde(); if(!id) return;
   const s=S(id), r=acha(id), alvo=(q)=>e.target.closest(q);
