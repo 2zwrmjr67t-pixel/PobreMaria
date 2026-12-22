@@ -45,9 +45,9 @@ async function redePrimeiro(e,chave){
   e.waitUntil(rede.catch(()=>{}));
   const guardada=await c.match(chave);
   if(!guardada) return semMemoria(await rede);
-  const limite=new Promise(ok=>setTimeout(()=>{lentaAte=Date.now()+1e4;ok()},Date.now()<lentaAte?0:ESPERA));
+  const limite=new Promise(ok=>setTimeout(()=>ok("lenta"),Date.now()<lentaAte?0:ESPERA));
   const r=await Promise.race([rede.catch(()=>null),limite]);
-  if(r&&r.ok) lentaAte=0;
+  lentaAte=r==="lenta"?Date.now()+5000:0;
   return semMemoria(r&&r.ok?r:guardada);
 }
 
