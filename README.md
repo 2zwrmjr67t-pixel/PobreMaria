@@ -8,7 +8,7 @@ Site: https://2zwrmjr67t-pixel.github.io/PobreMaria/
 ## Estrutura (v2 · nov/2026)
 
 ```
-index.html      ← site (layout editorial com fotos)
+index.html      ← app: início em capítulos, busca, receita e modo de cozinhar
 receitas.js     ← dados das receitas exibidas no site
 fotos/          ← fotos das receitas (sem EXIF/GPS), <id>-1.jpg = capa
 videos/         ← clipes curtos (H.264 720p, mudos) + quadro de capa .jpg
