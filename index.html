@@ -135,6 +135,7 @@ body.reading #detail{display:block}
 .check{margin-top:12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--olive);border:1px solid var(--olive);padding:4px 12px;border-radius:99px}
 .step.done .check{background:var(--olive);color:var(--bg)}
 .prog{font-size:14px;color:var(--muted)}
+.ajuste{font-size:16px;line-height:1.4;color:var(--wine);margin:10px 0 4px}
 .reset{margin-top:26px;font-size:14px;color:var(--muted);text-decoration:underline}
 footer{max-width:1180px;margin:0 auto;padding:22px var(--pad) 40px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:var(--muted);font-size:14px}
 </style>
@@ -190,8 +191,17 @@ const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 
 
 let cat="todas", query="";
-const st={}; // estado do checklist por receita
-const S=(id)=>st[id]||(st[id]={steps:{},ings:{},mult:1,ingOpen:false});
+// Estado do checklist por receita, guardado no aparelho (sobrevive a fechar o app)
+const CHAVE="pobre-maria:checklist";
+let st={};
+try{const g=JSON.parse(localStorage.getItem(CHAVE));if(g&&typeof g==="object"&&!Array.isArray(g))st=g}catch(e){}
+const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(st))}catch(e){}};
+// Se etapas ou ingredientes mudarem na receita, marcações antigas não valem mais
+const versao=(id)=>JSON.stringify(R.find(r=>r.id===id).etapas.map(e=>[e.nome,(e.ing||[]).map(i=>i[0])]));
+const novo=(id)=>({steps:{},ings:{},mult:1,ingOpen:false,v:versao(id)});
+const S=(id)=>{const s=st[id];return s&&s.v===versao(id)&&s.steps&&s.ings&&[0.5,1,1.5,2].includes(s.mult)?s:(st[id]=novo(id))};
+// Busca ignora acentos e maiúsculas
+const semAcento=(s)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 
 
 function phHTML(r,big){
@@ -207,9 +217,9 @@ function renderHome(){
       <div class="hero-txt"><span class="sc">Receita em destaque · ${esc(d.tag)}</span><h2>${esc(d.titulo)}</h2><p>${esc(d.callout)}</p></div>
     </a>`;
   document.getElementById("filters").innerHTML=CATS.map(([k,l])=>`<button class="chip${k===cat?" on":""}" data-c="${k}">${l}</button>`).join("");
-  const q=query.trim().toLowerCase();
+  const q=semAcento(query.trim());
   let list=R.filter(r=>cat==="todas"||r.cat===cat);
-  if(q) list=list.filter(r=>(r.titulo+" "+r.desc+" "+r.etapas.map(e=>(e.ing||[]).map(i=>i[0]).join(" ")).join(" ")).toLowerCase().includes(q));
+  if(q) list=list.filter(r=>semAcento(r.titulo+" "+r.desc+" "+r.etapas.map(e=>(e.ing||[]).map(i=>i[0]).join(" ")).join(" ")).includes(q));
   document.getElementById("grid").innerHTML=list.length?list.map(r=>`
     <a class="card" href="#r/${r.id}">
       <div class="ph">${phHTML(r)}</div>
@@ -217,14 +227,21 @@ function renderHome(){
     </a>`).join(""):`<p class="empty">Nada encontrado.</p>`;
 }
 
-// Escala números da quantidade (gramas, unidades, frações); "a gosto" e "pitada" ficam iguais
+// Escala números da quantidade. "a gosto" e "pitada" sem número ficam iguais.
+// Gramas e ml em decimal; colheres, xícaras e unidades em fração (½, 1½, ⅓).
+const FRAC={"¼":1/4,"½":1/2,"¾":3/4,"⅓":1/3,"⅔":2/3,"⅙":1/6,"⅛":1/8};
 function scaleQty(q,m){
-  if(m===1) return q;
-  return q.replace(/(\d+)\/(\d+)|\d+(?:[.,]\d+)?/g,(t,a,b)=>{
-    let v=a?(+a/+b):parseFloat(t.replace(",","."));
-    v*=m;
+  if(m===1||/^pitada/.test(q)) return q;
+  return q.replace(/(\d+)\/(\d+)|(\d*)([¼½¾⅓⅔⅙⅛])|\d+(?:[.,]\d+)?/g,(t,a,b,n,f,pos)=>{
+    const v=(a?a/b:f?(+n||0)+FRAC[f]:parseFloat(t.replace(",",".")))*m;
+    if(!/^(?:–[\d.,]+)?\s*(?:g|ml)\b/.test(q.slice(pos+t.length))){
+      const i=Math.floor(v+1e-6), k=Object.keys(FRAC).find(x=>Math.abs(FRAC[x]-(v-i))<1e-6);
+      if(k) return (i||"")+k;
+      if(a&&v<1) return a*m%1?`${a*m*2}/${b*2}`:`${a*m}/${b}`;
+    }
     return v>=10?String(Math.round(v)):String(Math.round(v*10)/10).replace(".",",");
-  });
+  }).replace(/(^|[^\d\/])(\d+)([¼½¾⅓⅔⅙⅛]?) (copo|pitada|peça|xícara|folha|talo)s?\b( generosa)?/g,(t,x,n,f,u,g)=>
+    `${x}${n}${f} ${u}${+n>1?"s":""}${g?" generosa"+(+n>1?"s":""):""}`);
 }
 
 function renderDetail(id){
@@ -262,11 +279,13 @@ function renderDetail(id){
         <div class="sec-h"><button class="toggle${s.ingOpen?" open":""}" id="ingtog"><h2>Ingredientes<span class="car">›</span></h2><span class="prog">${nIng} itens</span></button></div>
         <div class="ing-body${s.ingOpen?" open":""}" id="ingbody">
           <div class="scale" style="margin:12px 0 2px">${[0.5,1,1.5,2].map(m=>`<button data-m="${m}" class="${s.mult===m?"on":""}">${String(m).replace(".",",")}×</button>`).join("")}</div>
+          ${s.mult!==1?`<p class="ajuste">Quantidades em ${String(s.mult).replace(".",",")}×. Tempos e forma continuam os da receita original.</p>`:""}
           ${ingGroups}
         </div>
       </section>
       <section class="sec">
         <div class="sec-h"><h2>Preparo</h2><span class="prog">${done} de ${total} etapas</span></div>
+        ${s.mult!==1?`<p class="ajuste">Ingredientes em ${String(s.mult).replace(".",",")}×. Os números citados no texto das etapas são os da receita original.</p>`:""}
         ${steps}
       </section>
       <button class="reset" id="reset">Reiniciar checklist</button>
@@ -283,12 +302,12 @@ document.addEventListener("click",e=>{
   const c=e.target.closest("[data-c]"); if(c){cat=c.dataset.c;renderHome();return}
   const id=(location.hash.match(/^#r\/(.+)$/)||[])[1]; if(!id) return;
   const s=S(id);
-  const ig=e.target.closest("[data-ing]"); if(ig){s.ings[ig.dataset.ing]=!s.ings[ig.dataset.ing];ig.classList.toggle("done");return}
-  const sp=e.target.closest("[data-step]"); if(sp){s.steps[sp.dataset.step]=!s.steps[sp.dataset.step];const y=scrollY;renderDetail(id);scrollTo(0,y);return}
-  const mb=e.target.closest("[data-m]"); if(mb){s.mult=+mb.dataset.m;const y=scrollY;renderDetail(id);scrollTo(0,y);return}
-  if(e.target.closest("#ingtog")){s.ingOpen=!s.ingOpen;document.getElementById("ingtog").classList.toggle("open",s.ingOpen);document.getElementById("ingbody").classList.toggle("open",s.ingOpen);return}
+  const ig=e.target.closest("[data-ing]"); if(ig){s.ings[ig.dataset.ing]=!s.ings[ig.dataset.ing];ig.classList.toggle("done");salvar();return}
+  const sp=e.target.closest("[data-step]"); if(sp){s.steps[sp.dataset.step]=!s.steps[sp.dataset.step];salvar();const y=scrollY;renderDetail(id);scrollTo(0,y);return}
+  const mb=e.target.closest("[data-m]"); if(mb){s.mult=+mb.dataset.m;salvar();const y=scrollY;renderDetail(id);scrollTo(0,y);return}
+  if(e.target.closest("#ingtog")){s.ingOpen=!s.ingOpen;salvar();document.getElementById("ingtog").classList.toggle("open",s.ingOpen);document.getElementById("ingbody").classList.toggle("open",s.ingOpen);return}
   const sl=e.target.closest("#slides"); if(sl){const n=sl.children.length,i=Math.round(sl.scrollLeft/sl.clientWidth);sl.scrollTo({left:((i+1)%n)*sl.clientWidth,behavior:"smooth"});return}
-  if(e.target.closest("#reset")){st[id]={steps:{},ings:{},mult:1,ingOpen:false};renderDetail(id)}
+  if(e.target.closest("#reset")){st[id]=novo(id);salvar();renderDetail(id)}
 });
 document.getElementById("sbtn").onclick=()=>{const b=document.getElementById("sbox");b.classList.toggle("open");if(b.classList.contains("open")){if(location.hash)location.hash="";document.getElementById("q").focus()}};
 document.getElementById("q").oninput=e=>{query=e.target.value;renderHome()};
