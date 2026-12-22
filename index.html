@@ -11,10 +11,13 @@
 <meta name="apple-mobile-web-app-title" content="Pobre Maria">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fontes/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/source-serif.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Cormorant Garamond";font-weight:500 600;font-display:swap;src:url(fontes/cormorant.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fontes/cormorant-italico.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:400 600;font-display:swap;src:url(fontes/source-serif.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-style:italic;font-weight:400;font-display:swap;src:url(fontes/source-serif-italico.woff2) format("woff2")}
 /* Início em capítulos, busca no rodapé, receita e modo de cozinhar com uma etapa por tela. */
 :root{
   --bg:#FAF6EE; --paper:#FFFDF8; --sand:#E9E1D3; --line:#D9CDB8;
@@ -67,6 +70,13 @@ main{max-width:1180px;margin:0 auto;padding:0 var(--pad)}
   .lead{grid-row:span 5}
 }
 
+/* Aviso de instalação */
+.instalar{display:flex;align-items:center;margin-top:18px;border-block:1px solid var(--line)}
+.instalar button{min-height:48px;display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft)}
+.instalar button:first-child{flex:1;text-align:left}
+.instalar button:last-child{width:44px;justify-content:center}
+.instalar .ic{width:20px;height:20px}
+
 /* Busca */
 #tela-busca{display:none;max-width:720px;margin:0 auto;padding-bottom:40px;min-height:100vh}
 body.searching #home,body.searching footer,body.searching #doca{display:none}
@@ -98,6 +108,7 @@ body.cooking #cozinha{display:flex}
 .play{position:absolute;inset:0;display:grid;place-items:center;width:100%;color:#FFFDF8}
 .play span{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:rgba(43,35,32,.7)}
 .tocando .play span{display:none}
+.play em{position:absolute;bottom:38px;left:14px;padding:2px 11px;font-style:normal;font-size:13px;background:var(--paper);color:var(--ink);border-radius:99px}
 .placa{height:100%;display:flex;align-items:flex-end;padding:76px var(--pad) 52px;color:#FFFDF8;font:italic 500 36px/1.1 var(--display);text-wrap:balance}
 .d-back{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;width:44px;height:44px;border-radius:50%;background:var(--paper);display:grid;place-items:center}
 .conta{position:absolute;right:14px;bottom:38px;background:var(--paper);padding:2px 11px;font-size:13px;border-radius:99px;pointer-events:none}
@@ -173,11 +184,13 @@ body.cooking #cozinha{display:flex}
 .c-corpo .c-foto{width:auto;height:42vh;margin:0 0 22px;border-radius:20px}
 .c-fim{font-size:17px}
 
-#descartar{margin:auto auto 0;width:100%;max-width:520px;border:0;background:var(--paper);color:var(--ink);border-radius:24px 24px 0 0;padding:26px 20px calc(16px + env(safe-area-inset-bottom,0px))}
-#descartar::backdrop{background:rgba(43,35,32,.45)}
-#descartar h2{font:600 28px/1.1 var(--display);margin-bottom:6px}
-#descartar p{color:var(--soft);margin-bottom:18px}
-#descartar .sim{width:100%;min-height:48px;margin-top:4px;color:var(--wine)}
+.folha{margin:auto auto 0;width:100%;max-width:520px;border:0;background:var(--paper);color:var(--ink);border-radius:24px 24px 0 0;padding:26px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+.folha::backdrop{background:rgba(43,35,32,.45)}
+.folha h2{font:600 28px/1.1 var(--display);margin-bottom:6px}
+.folha p{color:var(--soft);margin-bottom:18px}
+.folha ol{margin:0 0 18px 20px}
+.folha li{padding:6px 0 6px 6px}
+.folha .sim{width:100%;min-height:48px;margin-top:4px;color:var(--wine)}
 footer{max-width:1180px;margin:0 auto;padding:36px var(--pad) calc(150px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}
 </style>
 </head>
@@ -193,7 +206,8 @@ footer{max-width:1180px;margin:0 auto;padding:36px var(--pad) calc(150px + env(s
 
 <div id="doca" class="barra"><div id="retomar"></div><button class="abre-busca" id="b-abre"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Receita ou ingrediente</button></div>
 <section id="cozinha" aria-label="Modo de cozinhar"></section>
-<dialog id="descartar"><h2>Descartar este preparo?</h2><p>As etapas feitas são desmarcadas. Porção e ingredientes ficam como estão.</p><button class="bt" data-d="nao">Continuar cozinhando</button><button class="sim" data-d="sim">Descartar preparo</button></dialog>
+<dialog id="como-instalar" class="folha"><h2>Pobre Maria na tela de início</h2><p>Abre em tela cheia, como app, e funciona sem internet.</p><ol><li>No Safari, toque em <b>Compartilhar</b>. Se o botão não aparecer, ele está no menu <b>•••</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>.</li></ol><button class="bt" data-inst="ok">Entendi</button></dialog>
+<dialog id="descartar" class="folha"><h2>Descartar este preparo?</h2><p>As etapas feitas são desmarcadas. Porção e ingredientes ficam como estão.</p><button class="bt" data-d="nao">Continuar cozinhando</button><button class="sim" data-d="sim">Descartar preparo</button></dialog>
 
 <footer>Família Marques Silva</footer>
 
@@ -229,9 +243,10 @@ const CAPITULOS=[["parrilla","Parrilla",null],["massas","Massas","lasanha"],["pa
 const isV=(f)=>f.startsWith("v:");
 const foto=(f)=>isV(f)?"videos/"+f.slice(2)+".jpg":"fotos/"+f+".jpg";
 
-const IC={volta:"M15 5l-7 7 7 7",x:"M6 6l12 12M18 6L6 18",ok:"M5 12.5l4.5 4.5L19 7.5",vai:"M9 5l7 7-7 7",play:"M8 5l11 7-11 7z"};
+const IC={volta:"M15 5l-7 7 7 7",x:"M6 6l12 12M18 6L6 18",ok:"M5 12.5l4.5 4.5L19 7.5",vai:"M9 5l7 7-7 7",play:"M8 5l11 7-11 7z",sobe:"M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"};
 const ic=(n)=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-const recorte=(f,alt,eager,foco)=>{const [x,y,z]=foco||FOCO[f]||[50,50,1];return `<img class="foto" src="${foto(f)}" alt="${alt}" loading="${eager?"eager":"lazy"}" style="object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%">`};
+// Lista e busca usam fotos/mini (300 px de largura); se a miniatura não existir, cai na foto inteira
+const recorte=(f,alt,eager,foco,mini)=>{const [x,y,z]=foco||FOCO[f]||[50,50,1];return `<img class="foto" src="${mini?`fotos/mini/${f}.jpg`:foto(f)}"${mini?` onerror="this.onerror=null;this.src='${foto(f)}'"`:""} alt="${alt}" loading="${eager?"eager":"lazy"}" style="object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%">`};
 const esc=(s)=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Só na exibição: não quebra a linha dentro de "8–10 min"
 const txt=(s)=>esc(s).replace(/(\d)–(?=\d)/g,"$1\u2060–\u2060").replace(/(\d) (?=(?:min|cm|g|h)\b)/g,"$1\u00a0");
@@ -251,14 +266,21 @@ const semAcento=(s)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCa
 
 
 const capaDe=(r)=>(FOTOS[r.id]||[]).find(x=>!isV(x));
-const quadro=(r,eager)=>{const f=capaDe(r);return `<div class="quadro">${f?recorte(f,"",eager):`<div class="letra" style="background:${COR[r.cat]}" aria-hidden="true">${esc(r.titulo[0])}</div>`}</div>`};
-const linha=(r,nota)=>`<a class="linha" href="#r/${r.id}">${quadro(r)}<span><h3>${esc(r.titulo)}</h3><span class="s">${esc(nota||r.tempo)}</span></span></a>`;
+const quadro=(r,mini)=>{const f=capaDe(r);return `<div class="quadro">${f?recorte(f,"",false,null,mini):`<div class="letra" style="background:${COR[r.cat]}" aria-hidden="true">${esc(r.titulo[0])}</div>`}</div>`};
+const linha=(r,nota)=>`<a class="linha" href="#r/${r.id}">${quadro(r,true)}<span><h3>${esc(r.titulo)}</h3><span class="s">${esc(nota||r.tempo)}</span></span></a>`;
+
+// Aviso de instalação: só no iPhone/iPad, fora do app instalado e se não foi dispensado
+const AVISO="pobre-maria:aviso-instalar";
+const instalado=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const mostraAviso=()=>{try{return ehIOS()&&!instalado()&&!localStorage.getItem(AVISO)}catch(e){return false}};
 
 function renderHome(){
   const el=document.getElementById("home"); if(el.innerHTML) return; // não muda durante o uso: evita piscar ao voltar
   const d=R.find(r=>r.id===DESTAQUE), usadas=new Set();
   el.innerHTML=`<header class="marca">Pobre <i>Maria</i></header>
     <a class="capa" href="#r/${d.id}"><div class="quadro">${recorte(capaDe(d),"",true,FOCO_CAPA)}</div><div><h1>${esc(d.titulo)}</h1><p class="callout">${esc(d.callout)}</p></div></a>
+    ${mostraAviso()?`<div class="instalar"><button data-inst="ver">${ic("sobe")}Pôr na tela de início</button><button data-inst="fora" aria-label="Dispensar aviso">${ic("x")}</button></div>`:""}
     <nav class="indice" id="indice" aria-label="Capítulos">${CAPITULOS.map(([c,t])=>`<button data-cap="${c}">${t}</button>`).join("")}</nav>
     ${CAPITULOS.map(([c,t,id])=>{
       const l=R.filter(r=>r.cat===c), a=l.find(r=>r.id===id);
@@ -426,6 +448,10 @@ let ultimoToque=0;
 
 document.addEventListener("click",e=>{
   if(e.target.closest("a[href^='#']")) navegou=true;
+  const inst=e.target.closest("[data-inst]"); if(inst){
+    const j=document.getElementById("como-instalar"),a=inst.dataset.inst;
+    if(a==="ver")j.showModal(); else if(a==="ok")j.close(); else{try{localStorage.setItem(AVISO,"1")}catch(x){}inst.parentNode.remove()}
+    return}
   const f=e.target.closest("[data-cap]"); if(f){document.getElementById("cap-"+f.dataset.cap).scrollIntoView();return}
   const sg=e.target.closest("[data-sug]"); if(sg){campo.value=sg.dataset.sug;renderBusca();return}
   const {id}=onde(); if(!id) return;
@@ -452,7 +478,7 @@ document.addEventListener("click",e=>{
   const sp=alvo("[data-step]"); if(sp){abrirEtapa(s,+sp.dataset.step);return ir("c/"+id)}
   if(alvo("#cozinhar")) return ir("c/"+id);
   const mb=alvo("[data-m]"); if(mb){s.mult=+mb.dataset.m;salvar();return redesenha()}
-  const pl=alvo(".play"); if(pl){const v=pl.previousElementSibling,b=pl.parentNode;if(v.paused){v.play().catch(()=>{});b.classList.add("tocando")}else{v.pause();b.classList.remove("tocando")}return}
+  const pl=alvo(".play"); if(pl){const v=pl.previousElementSibling,b=pl.parentNode;if(v.paused){v.play().then(()=>{const m=pl.querySelector("em");if(m)m.remove()}).catch(()=>{b.classList.remove("tocando");if(!pl.querySelector("em"))pl.insertAdjacentHTML("beforeend",`<em>${navigator.onLine?"Não foi possível tocar":"Vídeo só com internet"}</em>`)});b.classList.add("tocando")}else{v.pause();b.classList.remove("tocando")}return}
   if(alvo("#voltar")) return voltar("");
   if(alvo("#reset")){st[id]=novo(id);salvar();redesenha()}
 });
@@ -465,6 +491,17 @@ campo.onkeydown=e=>{if(e.key==="Enter")campo.blur()};
 document.addEventListener("scroll",e=>{const sl=e.target;if(!sl||sl.id!=="slides")return;const c=document.getElementById("conta");if(c)c.textContent=Math.round(sl.scrollLeft/sl.clientWidth)+1+" de "+sl.children.length},true);
 window.addEventListener("hashchange",route);
 route();
+
+// Sem internet: guarda página, receitas, fontes e fotos no aparelho (vídeos ficam só na rede)
+if("serviceWorker" in navigator) addEventListener("load",async()=>{
+  try{
+    await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});
+    const reg=await navigator.serviceWorker.ready;
+    const capas=R.map(capaDe).filter(Boolean), todas=Object.values(FOTOS).flat();
+    reg.active.postMessage({tipo:"fotos",lista:[...capas.map(f=>"fotos/mini/"+f+".jpg"),...new Set([...capas,...todas].map(foto))]});
+    if(instalado()&&navigator.storage&&navigator.storage.persist) navigator.storage.persist();
+  }catch(e){}
+});
 </script>
 </body>
 </html>
