@@ -166,6 +166,15 @@ body.cooking #cozinha{display:flex}
 .step .t{font-size:14px;color:var(--soft)}
 .step p{margin-top:4px}
 .step .aviso{margin-top:10px;padding:10px 14px;background:#F4E6E0;border-radius:12px;color:var(--wine);font-size:15px}
+#adega:empty{display:none}
+.mais summary{min-height:44px;display:flex;align-items:center;border-top:1px solid var(--line);color:var(--wine);cursor:pointer;list-style:none}
+.mais summary::-webkit-details-marker{display:none}
+.mais summary::after{content:"›";margin-left:8px}
+.mais[open] summary::after{transform:rotate(90deg)}
+.vinho{display:block;text-decoration:none;padding:12px 0;border-top:1px solid var(--line)}
+.vinho h3{font:600 21px/1.15 var(--display);color:var(--wine)}
+.vinho p{font-size:15px}
+.vinho small{display:block;font-size:13px;color:var(--soft)}
 .reset{min-height:48px;margin-top:14px;font-size:15px;color:var(--wine);text-decoration:underline;text-underline-offset:3px}
 .barra{position:fixed;inset:auto 0 0;z-index:9;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 72%,rgba(250,246,238,0))}
 .bt{display:flex;align-items:center;justify-content:center;width:100%;max-width:717px;min-height:52px;margin:0 auto;padding:6px 16px;background:var(--wine);color:#FFFDF8;font-size:17px;font-weight:600;border-radius:16px;text-align:center}
@@ -378,6 +387,33 @@ function hora(ts){
   return (dias<6?d.toLocaleDateString("pt-BR",{weekday:"long"}):d.toLocaleDateString("pt-BR",{day:"numeric",month:"long"}))+", "+t;
 }
 
+// Vinhos da adega para o prato: vínculos e estoque vêm do app da Adega, sem cópia aqui
+const ADEGA="../AdegaMarquesSilva/", GUARDADA="pobre-maria:adega";
+let adega=null, adegaVelha=false;
+try{adega=JSON.parse(localStorage.getItem(GUARDADA))}catch(e){}
+adegaVelha=!!adega;
+async function carregarAdega(){
+  try{
+    const [d,h]=await Promise.all(["adega.json","harmonizacoes.json"].map(async f=>{const r=await fetch(ADEGA+f,{cache:"no-store"});if(!r.ok||r.headers.get("x-adega-cache"))throw new Error(f);return r.json()}));
+    adega={atualizado:d.atualizado,vinculos:h.vinculos,vinhos:d.vinhos.map(w=>({id:w.id,nome:w.nome,safra:w.safra,qtd:w.quantidade,locais:w.locais}))};
+    adegaVelha=false;
+    try{localStorage.setItem(GUARDADA,JSON.stringify(adega))}catch(e){}
+  }catch(e){adegaVelha=true}
+  const el=document.getElementById("adega"), {id}=onde();
+  if(el&&id) el.innerHTML=naAdega(id);
+}
+// Três à vista; o resto recolhido, para não empurrar os ingredientes
+const recolhe=(l)=>l.slice(0,3).join("")+(l.length>3?`<details class="mais"><summary>Mais ${l.length-3} ${l.length>4?"vinhos":"vinho"}</summary>${l.slice(3).join("")}</details>`:"");
+function naAdega(id){
+  if(!adega) return "";
+  const v=adega.vinculos.filter(x=>x.receita===id);
+  if(!v.length) return "";
+  const tem=v.map(x=>[x,adega.vinhos.find(w=>w.id===x.vinho&&w.qtd>0)]).filter(x=>x[1]);
+  const data=String(adega.atualizado).split("-").reverse().join("/");
+  return `<h2>Na adega</h2>${adegaVelha?`<p class="s">Sem conexão. Estoque de ${esc(data)}.</p>`:""}${tem.length?recolhe(tem.map(([x,w])=>`
+    <a class="vinho" href="${ADEGA}#/${encodeURIComponent(w.id)}"><h3>${esc(w.nome)}${/^\d{4}$/.test(w.safra)?" "+esc(w.safra):""}</h3><p>${esc(x.porque)}</p><small>${esc(Object.entries(w.locais).map(([l,n])=>l+" "+n).join(" · "))}</small></a>`)):`<p class="s">Nenhum vinho em estoque para este prato hoje.</p>`}`;
+}
+
 function renderDetail(id){
   const r=acha(id); if(!r){location.hash="";return}
   const s=S(id), n=r.etapas.length, done=feitas(r,s);
@@ -403,6 +439,7 @@ function renderDetail(id){
     </div>
     <div class="body-w">
       ${HIST[id]?`<section class="sec"><h2>História do prato</h2><p class="story">${esc(HIST[id])}</p></section>`:""}
+      <section class="sec" id="adega">${naAdega(id)}</section>
       <section class="sec">
         <h2>Ingredientes</h2>
         <div class="scale" role="group" aria-label="Porção">${[0.5,1,1.5,2].map(m=>`<button data-m="${m}" class="${s.mult===m?"on":""}" aria-pressed="${s.mult===m}">${porcao(m)}</button>`).join("")}</div>
@@ -526,6 +563,10 @@ campo.onkeydown=e=>{if(e.key==="Enter")campo.blur()};
 document.addEventListener("scroll",e=>{const sl=e.target;if(!sl||sl.id!=="slides")return;const c=document.getElementById("conta");if(c)c.textContent=Math.round(sl.scrollLeft/sl.clientWidth)+1+" de "+sl.children.length},true);
 window.addEventListener("hashchange",route);
 route();
+carregarAdega();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)carregarAdega()});
+addEventListener("online",carregarAdega);
+addEventListener("hashchange",()=>{if(onde().tela==="r")carregarAdega()});
 
 // Sem internet: guarda página, receitas, fontes e fotos no aparelho (vídeos ficam só na rede)
 if("serviceWorker" in navigator) addEventListener("load",async()=>{
